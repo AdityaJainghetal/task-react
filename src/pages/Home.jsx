@@ -3,17 +3,14 @@ import React, { useEffect, useState } from "react";
 
 const Home = () => {
   const [comments, setComments] = useState([]);
-  const [newComment, setNewComments] = useState("");
-
-
+  const [newComment, setNewComment] = useState("");
 
   const fetchComments = async () => {
     try {
       const res = await axios.get("http://localhost:3000/comments");
       setComments(res.data);
-      console.log(comments, "dataaaaaaaa");
     } catch (error) {
-      console.error("Error Feteching", error);
+      console.error("Error fetching comments:", error);
     }
   };
 
@@ -22,121 +19,101 @@ const Home = () => {
   }, []);
 
   const handleAddComment = async () => {
-    if (!newComment) return;
+    if (!newComment.trim()) return;
     try {
       await axios.post("http://localhost:3000/comments", {
         text: newComment,
         likes: 0,
       });
-      setNewComments("");
+      setNewComment("");
       fetchComments();
     } catch (error) {
-      console.log("Error adding comment", error);
+      console.error("Error adding comment:", error);
     }
   };
 
-  const handlelike = async (id, currentLikes) => {
+  const handleLike = async (id, currentLikes) => {
     try {
       await axios.patch(`http://localhost:3000/comments/${id}`, {
         likes: currentLikes + 1,
       });
+      fetchComments();
     } catch (error) {
-      console.log("Error likes comment", error);
+      console.error("Error liking comment:", error);
     }
   };
 
-  const handledislike = async (id, currentLikes) => {
+  const handleDislike = async (id, currentLikes) => {
     try {
       await axios.patch(`http://localhost:3000/comments/${id}`, {
         likes: currentLikes > 0 ? currentLikes - 1 : 0,
       });
+      fetchComments();
     } catch (error) {
-      console.log("Error likes comment", error);
+      console.error("Error disliking comment:", error);
     }
   };
 
   return (
-    <div className="max-w-xl">
-      <h2 className="text-xl font-bold mb-4">Comments</h2>
+    <div style={{ maxWidth: "600px", margin: "20px auto", padding: "10px" }}>
+      <h2 style={{ fontSize: "24px", marginBottom: "10px" }}>Comments</h2>
 
-      <div>
+      <div style={{ marginBottom: "20px" }}>
         <textarea
-          className="w-full border p-2 rounded"
-          placeholder="write a comment..."
+          style={{
+            width: "100%",
+            height: "80px",
+            padding: "10px",
+            fontSize: "14px",
+          }}
+          placeholder="Write a comment..."
           value={newComment}
-          onChange={(e) => setNewComments(e.target.value)}
+          onChange={(e) => setNewComment(e.target.value)}
         />
-
+        <br />
         <button
           onClick={handleAddComment}
-          className="mt-2 bg-blue-500 text-white px-4 py-1 rounded hover;bg blue-600"
+          style={{
+            marginTop: "10px",
+            padding: "8px 16px",
+            backgroundColor: "#007bff",
+            color: "white",
+            border: "none",
+            cursor: "pointer",
+          }}
         >
           Save
         </button>
       </div>
 
-      {comments.map((comment) => {
-    return    <div
-          style={{ backgroundColor: "aliceblue" }}
+      {comments.map((comment) => (
+        <div
           key={comment.id}
-          className="bg-gray-100 p-3 rounded mb-2 flex justify-between item-center"
+          style={{
+            backgroundColor: "aliceblue",
+            padding: "10px",
+            marginBottom: "10px",
+            borderRadius: "5px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
         >
-          <span style={{ color: "black", backgroundColor: "white" }}>
-            {comment.text}
-          </span>
-          <div>
-            <button onClick={() => handlelike(comment.id, comment.likes)}>
-              Likes
+          <span style={{ flex: 1 }}>{comment.text}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <button onClick={() => handleLike(comment.id, comment.likes)}>
+              Like
             </button>
-            <span style={{ backgroundColor: "aqua", color: "black" }}>
+            <span style={{ backgroundColor: "aqua", padding: "2px 8px" }}>
               {comment.likes}
             </span>
-
-            <button
-              onClick={() => {
-                handledislike(comment.id, comment.likes);
-              }}
-            >
-              DisLikes
+            <button onClick={() => handleDislike(comment.id, comment.likes)}>
+              Dislike
             </button>
           </div>
         </div>
-      })}
-
-      {/* <table>
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Comment</th>
-                <th>Likes</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {comments.map((comments)=>{
-                <tr key={comments.id}>
-                    <td>{comments.id}</td>
-                    <td>{comments.text}</td>
-
-                    <td>{comments.likes}</td>
-
-                   <button onCanPlay={()=>{
-                    handlelike(comments.id, comments.likes)
-                   }}>likes
-
-                   </button>
-
-                   <button onCanPlay={()=>{
-                    handledislike(comments.id, comments.like)
-                   }}>
-
-                   </button>
-                </tr>
-            })}
-        </tbody>
-      </table> */}
+      ))}
     </div>
-   
   );
 };
 
